@@ -60,6 +60,11 @@ export default class Pokemon {
         }
     }
 
+    isInPeriod(targetTime: string, start: number, end: number) {
+        const ts = new Date(targetTime).getTime();
+        return start <= ts && ts <= end;
+    }
+
     checkRegulation(releaseDateStart: string, releaseDateEnd: string, banned: any, pokemon: string, level: number, move1: string, move2: string, move3: string, move4: string) {
         let startDate = (new Date(releaseDateStart)).getTime();
         let endDate = (new Date(releaseDateEnd)).getTime();
@@ -146,42 +151,42 @@ export default class Pokemon {
                 minLevel = pokemonMinLevel.default;
             }
         }
-        if ((startDate <= (new Date('2002-11-21')).getTime()) && ((new Date('2002-11-21')).getTime() <= endDate)) {
+        if (this.isInPeriod('2002-11-21', startDate, endDate)) {
             if (pokemonMinLevel.rs !== null && (pokemonMinLevel.rs < minLevel)) {
                 minLevel = pokemonMinLevel.rs;
             }
         }
-        if ((startDate <= (new Date('2003-11-21')).getTime()) && ((new Date('2003-11-21')).getTime() <= endDate)) {
+        if (this.isInPeriod('2003-11-21', startDate, endDate)) {
             if (pokemonMinLevel.co !== null && (pokemonMinLevel.co < minLevel)) {
                 minLevel = pokemonMinLevel.co;
             }
         }
-        if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate)) {
+        if (this.isInPeriod('2004-01-29', startDate, endDate)) {
             if (pokemonMinLevel.frlg !== null && (pokemonMinLevel.frlg < minLevel)) {
                 minLevel = pokemonMinLevel.frlg;
             }
         }
-        if ((startDate <= (new Date('2004-09-16')).getTime()) && ((new Date('2004-09-16')).getTime() <= endDate)) {
+        if (this.isInPeriod('2004-09-16', startDate, endDate)) {
             if (pokemonMinLevel.em !== null && (pokemonMinLevel.em < minLevel)) {
                 minLevel = pokemonMinLevel.em;
             }
         }
-        if ((startDate <= (new Date('2005-08-04')).getTime()) && ((new Date('2005-08-04')).getTime() <= endDate)) {
+        if (this.isInPeriod('2005-08-04', startDate, endDate)) {
             if (pokemonMinLevel.xd !== null && (pokemonMinLevel.xd < minLevel)) {
                 minLevel = pokemonMinLevel.xd;
             }
         }
-        if ((pokemonDetail.dex === 151) && (startDate <= (new Date('2005/06/25')).getTime()) && ((new Date('2005/06/25')).getTime() <= endDate)) {
+        if ((pokemonDetail.dex === 151) && this.isInPeriod('2005-06-25', startDate, endDate)) {
             if (pokemonMinLevel.special < minLevel) {
                 minLevel = pokemonMinLevel.special;
             }
         }
-        if ((pokemonDetail.dex === 251) && (startDate <= (new Date('2003/11/21')).getTime()) && ((new Date('2003/11/21')).getTime() <= endDate)) {
+        if ((pokemonDetail.dex === 251) && this.isInPeriod('2003-11-21', startDate, endDate)) {
             if (pokemonMinLevel.special < minLevel) {
                 minLevel = pokemonMinLevel.special;
             }
         }
-        if ((pokemonDetail.dex === 385) && (startDate <= (new Date('2003/06/21')).getTime()) && ((new Date('2003/06/21')).getTime() <= endDate)) {
+        if ((pokemonDetail.dex === 385) && this.isInPeriod('2003-06-21', startDate, endDate)) {
             if (pokemonMinLevel.special < minLevel) {
                 minLevel = pokemonMinLevel.special;
             }
@@ -264,7 +269,7 @@ export default class Pokemon {
             } else if (evolutionBeforePokemonMove2 !== null && evolutionBeforePokemonMove2.level_rs.find((obj: any) => (obj.move == moves[i] && (obj.level > level)))) {
                 movesCategory[i].push('over_level_rs');
             }
-            if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate)) {
+            if (this.isInPeriod('2004-01-29', startDate, endDate)) {
                 if (pokemonDetail.dex === 386) {
                     if (pokemonMove.level_fr.find((obj: any) => (obj.move == moves[i]) && (obj.level <= level))) {
                         movesCategory[i].push('level_frlg');
@@ -307,7 +312,7 @@ export default class Pokemon {
                     }
                 }
             }
-            if ((startDate <= (new Date('2004-09-16')).getTime()) && ((new Date('2004-09-16')).getTime() <= endDate)) {
+            if (this.isInPeriod('2004-09-16', startDate, endDate)) {
                 if (pokemonDetail.dex === 386) {
                     if (pokemonMove.level_em.find((obj: any) => (obj.move == moves[i]) && (obj.level <= level))) {
                         movesCategory[i].push('level_rs');
@@ -354,7 +359,7 @@ export default class Pokemon {
                     movesCategory[i].push('egg');
                 }
             }
-            if ((startDate <= (new Date('2004-09-16')).getTime()) && ((new Date('2004-09-16')).getTime() <= endDate)) {
+            if (this.isInPeriod('2004-09-16', startDate, endDate)) {
                 if (pokemonDetail.dex === 172 && pokemonMove.egg_em.find((obj: any) => obj.move == moves[i])) {
                     movesCategory[i].push('egg_em');
                 } else if (pokemonDetail.dex === 25 && evolutionBeforePokemonMove1 !== null && evolutionBeforePokemonMove1.egg_em.find((obj: any) => obj.move == moves[i])) {
@@ -365,7 +370,7 @@ export default class Pokemon {
             }
 
             // 教えわざ
-            if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate)) {
+            if (this.isInPeriod('2004-01-29', startDate, endDate)) {
                 if (pokemonMove.tutor_frlg.find((obj: any) => obj.move == moves[i])) {
                     movesCategory[i].push('tutor_frlg');
                 } else if (evolutionBeforePokemonMove1 !== null && evolutionBeforePokemonMove1.tutor_frlg.find((obj: any) => obj.move == moves[i])) {
@@ -374,7 +379,7 @@ export default class Pokemon {
                     movesCategory[i].push('tutor_frlg');
                 }
             }
-            if ((startDate <= (new Date('2004-09-16')).getTime()) && ((new Date('2004-09-16')).getTime() <= endDate)) {
+            if (this.isInPeriod('2004-09-16', startDate, endDate)) {
                 if (pokemonMove.tutor_em.find((obj: any) => obj.move == moves[i])) {
                     movesCategory[i].push('tutor_em');
                 } else if (evolutionBeforePokemonMove1 !== null && evolutionBeforePokemonMove1.tutor_em.find((obj: any) => obj.move == moves[i])) {
@@ -383,7 +388,7 @@ export default class Pokemon {
                     movesCategory[i].push('tutor_em');
                 }
             }
-            if ((startDate <= (new Date('2005-08-04')).getTime()) && ((new Date('2005-08-04')).getTime() <= endDate)) {
+            if (this.isInPeriod('2005-08-04', startDate, endDate)) {
                 if (pokemonMove.tutor_xd.find((obj: any) => obj.move == moves[i])) {
                     movesCategory[i].push('tutor_xd');
                 } else if (evolutionBeforePokemonMove1 !== null && evolutionBeforePokemonMove1.tutor_xd.find((obj: any) => obj.move == moves[i])) {
@@ -394,7 +399,7 @@ export default class Pokemon {
             }
 
             // リライブわざ
-            if ((startDate <= (new Date('2005-08-04')).getTime()) && ((new Date('2005-08-04')).getTime() <= endDate)) {
+            if (this.isInPeriod('2005-08-04', startDate, endDate)) {
                 if (pokemonMove.special_xd.find((obj: any) => (obj.move == moves[i]) && (obj.level <= level))) {
                     movesCategory[i].push('special_xd');
                 } else if (evolutionBeforePokemonMove1 !== null && evolutionBeforePokemonMove1.special_xd.find((obj: any) => (obj.move == moves[i]) && (obj.level <= level))) {
@@ -433,7 +438,7 @@ export default class Pokemon {
                         !azumarillMove.level_rs.find((obj: any) => obj.move == moves[i])
                     ) {
                         learnsetAzurillOnlyMove = true;
-                    } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) &&
+                    } else if (this.isInPeriod('2004-01-29', startDate, endDate) &&
                         azurillMove.level_frlg.find((obj: any) => obj.move == moves[i]) &&
                         !marillMove.level_frlg.find((obj: any) => obj.move == moves[i]) &&
                         !azumarillMove.level_frlg.find((obj: any) => obj.move == moves[i])
@@ -456,7 +461,7 @@ export default class Pokemon {
                     if (ninjaskMove.level_rs.find((obj: any) => (obj.move == moves[i]) && (20 <= obj.level) && (obj.level <= level))) {
                         movesCategory[i].push('evolution');
                         evolutionMoveLevels.push((ninjaskMove.level_rs.find((obj: any) => (obj.move == moves[i]) && (20 <= obj.level) && (obj.level <= level))).level);
-                    } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && ninjaskMove.level_frlg.find((obj: any) => (obj.move == moves[i]) && (20 <= obj.level) && (obj.level <= level))) {
+                    } else if (this.isInPeriod('2004-01-29', startDate, endDate) && ninjaskMove.level_frlg.find((obj: any) => (obj.move == moves[i]) && (20 <= obj.level) && (obj.level <= level))) {
                         movesCategory[i].push('evolution');
                         evolutionMoveLevels.push((ninjaskMove.level_frlg.find((obj: any) => (obj.move == moves[i]) && (20 <= obj.level) && (obj.level <= level))).level);
                     }
@@ -534,7 +539,7 @@ export default class Pokemon {
                         if (nidoranFeMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
-                        } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && nidoranFeMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                        } else if (this.isInPeriod('2004-01-29', startDate, endDate) && nidoranFeMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
                         } else {
@@ -554,7 +559,7 @@ export default class Pokemon {
                             if (azurillMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                                 result[i] = true;
                                 result[`${i}_text`] = "習得可能";
-                            } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && azurillMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                            } else if (this.isInPeriod('2004-01-29', startDate, endDate) && azurillMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                                 result[i] = true;
                                 result[`${i}_text`] = "習得可能";
                             } else {
@@ -577,7 +582,7 @@ export default class Pokemon {
                         if (nincadaMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
-                        } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && nincadaMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                        } else if (this.isInPeriod('2004-01-29', startDate, endDate) && nincadaMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
                         } else {
@@ -596,7 +601,7 @@ export default class Pokemon {
                         if (illumiseMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
-                        } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && illumiseMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                        } else if (this.isInPeriod('2004-01-29', startDate, endDate) && illumiseMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
                         } else {
@@ -657,7 +662,7 @@ export default class Pokemon {
                         if (nidoranFeMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
-                        } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && nidoranFeMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                        } else if (this.isInPeriod('2004-01-29', startDate, endDate) && nidoranFeMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
                         } else {
@@ -677,7 +682,7 @@ export default class Pokemon {
                             if (azurillMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                                 result[i] = true;
                                 result[`${i}_text`] = "習得可能";
-                            } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && azurillMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                            } else if (this.isInPeriod('2004-01-29', startDate, endDate) && azurillMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                                 result[i] = true;
                                 result[`${i}_text`] = "習得可能";
                             } else {
@@ -700,7 +705,7 @@ export default class Pokemon {
                         if (nincadaMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
-                        } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && nincadaMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                        } else if (this.isInPeriod('2004-01-29', startDate, endDate) && nincadaMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
                         } else {
@@ -719,7 +724,7 @@ export default class Pokemon {
                         if (illumiseMove.level_rs.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
-                        } else if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate) && illumiseMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
+                        } else if (this.isInPeriod('2004-01-29', startDate, endDate) && illumiseMove.level_frlg.find((obj: any) => obj.move == moves[i])) {
                             result[i] = true;
                             result[`${i}_text`] = "習得可能";
                         } else {
@@ -889,77 +894,52 @@ export default class Pokemon {
 
     checkSketchLegal(move: string, startDate: any, endDate: any) {
         let pokemon = this.pokemon.filter((obj: any) => ((obj.id <= 386) && startDate <= (new Date(obj.release_date)).getTime()) && ((new Date(obj.release_date)).getTime() <= endDate));
+        const hasMove = (list?: any[]) => !!list?.some((item) => item.move === move);
+        const hasMoveSpecial = (list?: any[]) => !!list?.some((item) => (item.move === move) && this.isInPeriod(item.release_date, startDate, endDate));
+
         for (let i in pokemon) {
             let pokemonMove = this.getPokemonMove(pokemon[i].pokemon);
-            if (pokemonMove.level_rs.find((obj: any) => obj.move == move)) {
-                return true;
-            }
-            if (pokemonMove.machine.find((obj: any) => obj.move == move)) {
-                return true;
-            }
-            if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate)) {
+            if (hasMove(pokemonMove.level_rs)) return true;
+            if (hasMove(pokemonMove.machine)) return true;
+            if (this.isInPeriod('2004-01-29', startDate, endDate)) {
                 if (pokemon[i].dex === 386) {
-                    if (pokemonMove.level_fr.find((obj: any) => obj.move == move)) {
-                        return true;
-                    }
-                    if (pokemonMove.level_lg.find((obj: any) => obj.move == move)) {
-                        return true;
-                    }
+                    if (hasMove(pokemonMove.level_fr)) return true;
+                    if (hasMove(pokemonMove.level_lg)) return true;
                 } else {
-                    if (pokemonMove.level_frlg.find((obj: any) => obj.move == move)) {
-                        return true;
-                    }
+                    if (hasMove(pokemonMove.level_frlg)) return true;
                 }
-                if (pokemonMove.tutor_frlg.find((obj: any) => obj.move == move)) {
-                    return true;
-                }
+                if (hasMove(pokemonMove.tutor_frlg)) return true;
             }
-            if ((startDate <= (new Date('2004-09-16')).getTime()) && ((new Date('2004-09-16')).getTime() <= endDate)) {
+            if (this.isInPeriod('2004-09-16', startDate, endDate)) {
                 if (pokemon[i].dex === 386) {
-                    if (pokemonMove.level_em.find((obj: any) => obj.move == move)) {
-                        return true;
-                    }
+                    if (hasMove(pokemonMove.level_em)) return true;
                 }
                 if (pokemon[i].dex === 172) {
-                    if (pokemonMove.egg_em.find((obj: any) => obj.move == move)) {
-                        return true;
-                    }
+                    if (hasMove(pokemonMove.egg_em)) return true;
                 }
-                if (pokemonMove.tutor_em.find((obj: any) => obj.move == move)) {
-                    return true;
-                }
+                if (hasMove(pokemonMove.tutor_em)) return true;
             }
-            if ((startDate <= (new Date('2005-08-04')).getTime()) && ((new Date('2005-08-04')).getTime() <= endDate)) {
-                if (pokemonMove.tutor_xd.find((obj: any) => obj.move == move)) {
-                    return true;
-                }
-                if (pokemonMove.special_xd.find((obj: any) => obj.move == move)) {
-                    return true;
-                }
+            if (this.isInPeriod('2005-08-04', startDate, endDate)) {
+                if (hasMove(pokemonMove.tutor_xd)) return true;
+                if (hasMove(pokemonMove.special_xd)) return true;
             }
-            if (pokemonMove.special.find((obj: any) => (obj.move == move) && (startDate <= (new Date(obj.release_date)).getTime()) && ((new Date(obj.release_date)).getTime() <= endDate))) {
-                return true;
-            }
+            if (hasMoveSpecial(pokemonMove.special)) return true;
         }
         return false;
     }
 
     canLearnDirectly(pokemonDetail: any, move: any, startDate: any, endDate: any) {
         let eggMoveSearchList = this.getPokemonMove(pokemonDetail.pokemon);
-        const inPeriod = (dateStr: string) => {
-            const ts = new Date(dateStr).getTime();
-            return startDate <= ts && ts <= endDate;
-        };
         const hasMove = (list?: any[]) => !!list?.some((item) => item.move === move);
-        const hasMoveSpecial = (list?: any[]) => !!list?.some((item) => (item.move === move) && inPeriod(item.release_date));
+        const hasMoveSpecial = (list?: any[]) => !!list?.some((item) => (item.move === move) && this.isInPeriod(item.release_date, startDate, endDate));
 
         if (hasMove(eggMoveSearchList.level_rs)) return true;
         if (hasMove(eggMoveSearchList.machine)) return true;
-        if (inPeriod('2004-01-29') && hasMove(eggMoveSearchList.level_frlg)) return true;
-        if (inPeriod('2004-01-29') && hasMove(eggMoveSearchList.tutor_frlg)) return true;
-        if (inPeriod('2004-09-16') && hasMove(eggMoveSearchList.tutor_em)) return true;
-        if (inPeriod('2005-08-04') && hasMove(eggMoveSearchList.tutor_xd)) return true;
-        if (inPeriod('2005-08-04') && hasMove(eggMoveSearchList.special_xd)) return true;
+        if (this.isInPeriod('2004-01-29', startDate, endDate) && hasMove(eggMoveSearchList.level_frlg)) return true;
+        if (this.isInPeriod('2004-01-29', startDate, endDate) && hasMove(eggMoveSearchList.tutor_frlg)) return true;
+        if (this.isInPeriod('2004-09-16', startDate, endDate) && hasMove(eggMoveSearchList.tutor_em)) return true;
+        if (this.isInPeriod('2005-08-04', startDate, endDate) && hasMove(eggMoveSearchList.tutor_xd)) return true;
+        if (this.isInPeriod('2005-08-04', startDate, endDate) && hasMove(eggMoveSearchList.special_xd)) return true;
         if (hasMoveSpecial(eggMoveSearchList.special)) return true;
 
         return false;
