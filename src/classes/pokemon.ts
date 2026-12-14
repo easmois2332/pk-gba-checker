@@ -862,8 +862,10 @@ export default class Pokemon {
         }
 
         if (checkEggMoves) {
-            let evolutionBase = [pokemonDetail.evolution_base];
-            if (this.searchEggMoves(pokemonDetail, eggMoves, startDate, endDate, evolutionBase)) {
+            const activeMoves = Object.values(eggMoves).filter((m): m is string => m !== null).sort();
+            const initialVisited = new Set<string>([`${pokemonDetail.evolution_base}:${activeMoves.join(',')}`]);
+
+            if (this.searchEggMoves(pokemonDetail, eggMoves, startDate, endDate, initialVisited)) {
                 for (let i in eggMoves) {
                     if ((eggMoves[i] === null)) {
                         continue;
@@ -942,31 +944,57 @@ export default class Pokemon {
         return false;
     }
 
-    searchEggMoves(pokemonDetail: any, eggMoves: any, startDate: any, endDate: any, evolutionBase: any) {
+    canLearnDirectly(pokemonDetail: any, move: any, startDate: any, endDate: any) {
+        let eggMoveSearchList = this.getPokemonMove(pokemonDetail.pokemon);
+        const inPeriod = (dateStr: string) => {
+            const ts = new Date(dateStr).getTime();
+            return startDate <= ts && ts <= endDate;
+        };
+        const hasMove = (list?: any[]) => !!list?.some((item) => item.move === move);
+        const hasMoveSpecial = (list?: any[]) => !!list?.some((item) => (item.move === move) && inPeriod(item.release_date));
+
+        if (hasMove(eggMoveSearchList.level_rs)) return true;
+        if (hasMove(eggMoveSearchList.machine)) return true;
+        if (inPeriod('2004-01-29') && hasMove(eggMoveSearchList.level_frlg)) return true;
+        if (inPeriod('2004-01-29') && hasMove(eggMoveSearchList.tutor_frlg)) return true;
+        if (inPeriod('2004-09-16') && hasMove(eggMoveSearchList.tutor_em)) return true;
+        if (inPeriod('2005-08-04') && hasMove(eggMoveSearchList.tutor_xd)) return true;
+        if (inPeriod('2005-08-04') && hasMove(eggMoveSearchList.special_xd)) return true;
+        if (hasMoveSpecial(eggMoveSearchList.special)) return true;
+
+        return false;
+    }
+
+    searchEggMoves(pokemonDetail: any, eggMoves: any, startDate: any, endDate: any, visitedStates: Set<string>) {
+        let eggGroup1 = pokemonDetail.egg_group_1;
+        let eggGroup2 = pokemonDetail.egg_group_2;
+
         if (pokemonDetail.dex === 30 || pokemonDetail.dex === 31) {
-            pokemonDetail.egg_group_1 = '怪獣';
-            pokemonDetail.egg_group_2 = '陸上';
+            eggGroup1 = '怪獣';
+            eggGroup2 = '陸上';
         }
         if (pokemonDetail.dex === 292) {
-            pokemonDetail.egg_group_1 = '虫';
-            pokemonDetail.egg_group_2 = '虫';
+            eggGroup1 = '虫';
+            eggGroup2 = '虫';
         }
-        if ((pokemonDetail.egg_group_1 === '未発見' || pokemonDetail.egg_group_2 === '未発見') && pokemonDetail.evolution_after !== null) {
+        if ((eggGroup1 === '未発見' || eggGroup2 === '未発見') && pokemonDetail.evolution_after !== null) {
             let evolutionAfterPokemon: any;
             if (Array.isArray(pokemonDetail.evolution_after)) {
                 evolutionAfterPokemon = this.getPokemonForName(pokemonDetail.evolution_after[0]);
             } else {
                 evolutionAfterPokemon = this.getPokemonForName(pokemonDetail.evolution_after);
             }
-            pokemonDetail.egg_group_1 = evolutionAfterPokemon.egg_group_1;
-            pokemonDetail.egg_group_2 = evolutionAfterPokemon.egg_group_2;
+            eggGroup1 = evolutionAfterPokemon.egg_group_1;
+            eggGroup2 = evolutionAfterPokemon.egg_group_2;
         }
+
         let pokemonSearchList = this.pokemon.filter((obj: any) => (
             (obj.id <= 386) &&
             (startDate <= (new Date(obj.release_date)).getTime()) && ((new Date(obj.release_date)).getTime() <= endDate) &&
-            (obj.egg_group_1 === pokemonDetail.egg_group_1 || obj.egg_group_1 === pokemonDetail.egg_group_2 || obj.egg_group_2 === pokemonDetail.egg_group_1 || obj.egg_group_2 === pokemonDetail.egg_group_2) &&
+            (obj.egg_group_1 === eggGroup1 || obj.egg_group_1 === eggGroup2 || obj.egg_group_2 === eggGroup1 || obj.egg_group_2 === eggGroup2) &&
             (obj.male !== 0)
         ));
+
         let smeargleCheck = pokemonSearchList.filter((obj: any) => obj.dex === 235);
         if (smeargleCheck.length === 1) {
             let sketchCheck = true;
@@ -982,172 +1010,58 @@ export default class Pokemon {
             }
             return sketchCheck;
         }
+
         for (let i in pokemonSearchList) {
-            let eggMoveSearchList = this.getPokemonMove(pokemonSearchList[i].pokemon);
+            const evolutionChain = [pokemonSearchList[i]];
             let evolutionBeforeSearchPokemon1 = null;
-            let evolutionBeforeSearchPokemonMove1 = null;
             let evolutionBeforeSearchPokemon2 = null;
-            let evolutionBeforeSearchPokemonMove2 = null;
             if (pokemonSearchList[i].evolution_before !== null) {
                 evolutionBeforeSearchPokemon1 = this.getPokemonForName(pokemonSearchList[i].evolution_before);
                 if ((startDate <= (new Date(evolutionBeforeSearchPokemon1.release_date)).getTime()) && ((new Date(evolutionBeforeSearchPokemon1.release_date)).getTime() <= endDate)) {
-                    evolutionBeforeSearchPokemonMove1 = this.getPokemonMove(pokemonSearchList[i].evolution_before);
+                    evolutionChain.push(evolutionBeforeSearchPokemon1);
                 }
             }
             if (evolutionBeforeSearchPokemon1 !== null && evolutionBeforeSearchPokemon1.evolution_before !== null) {
                 evolutionBeforeSearchPokemon2 = this.getPokemonForName(evolutionBeforeSearchPokemon1.evolution_before);
                 if ((startDate <= (new Date(evolutionBeforeSearchPokemon2.release_date)).getTime()) && ((new Date(evolutionBeforeSearchPokemon2.release_date)).getTime() <= endDate)) {
-                    evolutionBeforeSearchPokemonMove2 = this.getPokemonMove(evolutionBeforeSearchPokemon1.evolution_before);
+                    evolutionChain.push(evolutionBeforeSearchPokemon2);
                 }
             }
-            let legal = false;
-            for (let j in eggMoves) {
-                if (eggMoves[j] === null) {
-                    continue;
-                }
-                if (eggMoveSearchList.level_rs.find((obj: any) => obj.move == eggMoves[j])) {
-                    legal = true;
-                    continue;
-                }
-                if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.level_rs.find((obj: any) => obj.move == eggMoves[j])) {
-                    legal = true;
-                    continue;
-                }
-                if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.level_rs.find((obj: any) => obj.move == eggMoves[j])) {
-                    legal = true;
-                    continue;
-                }
-                if (eggMoveSearchList.machine.find((obj: any) => obj.move == eggMoves[j])) {
-                    legal = true;
-                    continue;
-                }
-                if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.machine.find((obj: any) => obj.move == eggMoves[j])) {
-                    legal = true;
-                    continue;
-                }
-                if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.machine.find((obj: any) => obj.move == eggMoves[j])) {
-                    legal = true;
-                    continue;
-                }
-                if ((startDate <= (new Date('2004-01-29')).getTime()) && ((new Date('2004-01-29')).getTime() <= endDate)) {
-                    if (eggMoveSearchList.level_frlg.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.level_frlg.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.level_frlg.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (eggMoveSearchList.tutor_frlg.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.tutor_frlg.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.tutor_frlg.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                }
-                if ((startDate <= (new Date('2004-09-16')).getTime()) && ((new Date('2004-09-16')).getTime() <= endDate)) {
-                    if (eggMoveSearchList.tutor_em.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.tutor_em.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.tutor_em.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                }
-                if ((startDate <= (new Date('2005-08-04')).getTime()) && ((new Date('2005-08-04')).getTime() <= endDate)) {
-                    if (eggMoveSearchList.tutor_xd.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.tutor_xd.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.tutor_xd.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (eggMoveSearchList.special_xd.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.special_xd.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                    if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.special_xd.find((obj: any) => obj.move == eggMoves[j])) {
-                        legal = true;
-                        continue;
-                    }
-                }
-                if (eggMoveSearchList.special.find((obj: any) => (obj.move == eggMoves[j]) && (startDate <= (new Date(obj.release_date)).getTime()) && ((new Date(obj.release_date)).getTime() <= endDate))) {
-                    legal = true;
-                    continue;
-                }
-                if (evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.special.find((obj: any) => (obj.move == eggMoves[j]) && (startDate <= (new Date(obj.release_date)).getTime()) && ((new Date(obj.release_date)).getTime() <= endDate))) {
-                    legal = true;
-                    continue;
-                }
-                if (evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.special.find((obj: any) => (obj.move == eggMoves[j]) && (startDate <= (new Date(obj.release_date)).getTime()) && ((new Date(obj.release_date)).getTime() <= endDate))) {
-                    legal = true;
-                    continue;
-                }
-                if (!(evolutionBase.find((obj: any) => obj === pokemonSearchList[i].evolution_base)) &&
-                    eggMoveSearchList.egg.find((obj: any) => obj.move == eggMoves[j])
-                ) {
-                    evolutionBase.push(pokemonSearchList[i].evolution_base);
-                    if (this.searchEggMoves(pokemonSearchList[i], [eggMoves[j]], startDate, endDate, evolutionBase)) {
-                        legal = true;
-                        evolutionBase.pop();
-                        continue;
-                    }
-                }
-                if ((evolutionBeforeSearchPokemon1 !== null && !(evolutionBase.find((obj: any) => obj === evolutionBeforeSearchPokemon1.evolution_base))) &&
-                    evolutionBeforeSearchPokemonMove1 !== null && evolutionBeforeSearchPokemonMove1.egg.find((obj: any) => obj.move == eggMoves[j])
-                ) {
-                    evolutionBase.push(evolutionBeforeSearchPokemon1.evolution_base);
-                    if (this.searchEggMoves(evolutionBeforeSearchPokemon1, [eggMoves[j]], startDate, endDate, evolutionBase)) {
-                        legal = true;
-                        evolutionBase.pop();
-                        continue;
-                    }
-                }
-                if ((evolutionBeforeSearchPokemon2 !== null && !(evolutionBase.find((obj: any) => obj === evolutionBeforeSearchPokemon2.evolution_base))) &&
-                    evolutionBeforeSearchPokemonMove2 !== null && evolutionBeforeSearchPokemonMove2.egg.find((obj: any) => obj.move == eggMoves[j])
-                ) {
-                    evolutionBase.push(evolutionBeforeSearchPokemon2.evolution_base);
-                    if (this.searchEggMoves(evolutionBeforeSearchPokemon2, [eggMoves[j]], startDate, endDate, evolutionBase)) {
-                        legal = true;
-                        evolutionBase.pop();
-                        continue;
-                    }
-                }
 
-                legal = false;
+            const nextEggMoves: string[] = [];
+            let isCandidateValid = true;
+
+            for (const j in eggMoves) {
+                const move = eggMoves[j];
+                if (move === null) {
+                    continue;
+                }
+                if (evolutionChain.some((obj: any) => this.canLearnDirectly(obj, move, startDate, endDate))) {
+                    continue;
+                }
+                if (evolutionChain.some((obj: any) => this.getPokemonMove(obj.pokemon).egg.some((e: any) => e.move == move))) {
+                    nextEggMoves.push(move);
+                    continue;
+                }
+                isCandidateValid = false;
                 break;
             }
-            if (legal) {
-                evolutionBase.push(pokemonSearchList[i].evolution_base);
-                console.log(evolutionBase, pokemonSearchList[i].pokemon);
+
+            if (!isCandidateValid) {
+                continue;
+            }
+            if (nextEggMoves.length === 0) {
                 return true;
             }
-        }
 
+            const key = `${pokemonSearchList[i].evolution_base}:${nextEggMoves.slice().sort().join(',')}`;
+            if (!visitedStates.has(key)) {
+                const nextVisited = new Set(visitedStates).add(key);
+                if (this.searchEggMoves(pokemonSearchList[i], nextEggMoves, startDate, endDate, nextVisited)) {
+                    return true;
+                }
+            }
+        }
         return false;
     }
 }
