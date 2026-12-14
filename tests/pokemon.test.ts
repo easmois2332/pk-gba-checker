@@ -645,6 +645,35 @@ describe('checkRegulation 前期シングル', () => {
         );
     });
 
+    test('遺伝わざ複数あり 戻るルート', () => {
+        expect(
+            pkClass.checkRegulation(
+                '2002-11-21', '2003-11-20', ['ラティオス・ラティアス', '禁止伝説', '幻',],
+                'エネコ',
+                50,
+                'みがわり',
+                'バトンタッチ',
+                '',
+                '',
+            )
+        ).toEqual(
+            {
+                pokemon: true,
+                level: true,
+                move1: true,
+                move2: true,
+                move3: true,
+                move4: true,
+                pokemon_text: '使用可能',
+                level_text: '使用可能',
+                move1_text: '習得可能',
+                move2_text: '習得可能',
+                move3_text: '',
+                move4_text: '',
+            }
+        );
+    });
+
     test('遺伝不可', () => {
         expect(
             pkClass.checkRegulation(
@@ -726,6 +755,35 @@ describe('checkRegulation 前期シングル', () => {
                 level_text: '使用可能',
                 move1_text: '遺伝経路のない習得不能なわざです',
                 move2_text: '遺伝経路のない習得不能なわざです',
+                move3_text: '遺伝経路のない習得不能なわざです',
+                move4_text: '遺伝経路のない習得不能なわざです',
+            }
+        );
+    });
+
+    test('同時遺伝不可', () => {
+        expect(
+            pkClass.checkRegulation(
+                '2002-11-21', '2003-11-20', ['ラティオス・ラティアス', '禁止伝説', '幻',],
+                'キモリ',
+                50,
+                'はたく',
+                'にらみつける',
+                'ブレイククロー',
+                'かみくだく',
+            )
+        ).toEqual(
+            {
+                pokemon: true,
+                level: true,
+                move1: true,
+                move2: true,
+                move3: false,
+                move4: false,
+                pokemon_text: '使用可能',
+                level_text: '使用可能',
+                move1_text: '習得可能',
+                move2_text: '習得可能',
                 move3_text: '遺伝経路のない習得不能なわざです',
                 move4_text: '遺伝経路のない習得不能なわざです',
             }
@@ -844,64 +902,6 @@ describe('checkRegulation 前期シングル', () => {
                 move2_text: '習得可能',
                 move3_text: '他の進化わざと同時に習得不能なわざです',
                 move4_text: '他の進化わざと同時に習得不能なわざです',
-            }
-        );
-    });
-
-    test('ルリリ限定わざ', () => {
-        expect(
-            pkClass.checkRegulation(
-                '2002-11-21', '2003-11-20', ['ラティオス・ラティアス', '禁止伝説', '幻',],
-                'マリルリ',
-                50,
-                'ハイドロポンプ',
-                'れいとうビーム',
-                'アンコール',
-                'ほろびのうた',
-            )
-        ).toEqual(
-            {
-                pokemon: true,
-                level: true,
-                move1: true,
-                move2: true,
-                move3: true,
-                move4: false,
-                pokemon_text: '使用可能',
-                level_text: '使用可能',
-                move1_text: '習得可能',
-                move2_text: '習得可能',
-                move3_text: '習得可能',
-                move4_text: 'ルリリでしか習得できないわざと同時に習得不能なわざです',
-            }
-        );
-    });
-
-    test('ルリリ限定わざなし', () => {
-        expect(
-            pkClass.checkRegulation(
-                '2002-11-21', '2003-11-20', ['ラティオス・ラティアス', '禁止伝説', '幻',],
-                'マリルリ',
-                50,
-                'ハイドロポンプ',
-                'れいとうビーム',
-                'はらだいこ',
-                'ほろびのうた',
-            )
-        ).toEqual(
-            {
-                pokemon: true,
-                level: true,
-                move1: true,
-                move2: true,
-                move3: true,
-                move4: true,
-                pokemon_text: '使用可能',
-                level_text: '使用可能',
-                move1_text: '習得可能',
-                move2_text: '習得可能',
-                move3_text: '習得可能',
-                move4_text: '習得可能',
             }
         );
     });
@@ -1198,6 +1198,35 @@ describe('checkRegulation 後期シングル', () => {
         );
     });
 
+    test('遺伝わざ複数あり ドーブル解禁後', () => {
+        expect(
+            pkClass.checkRegulation(
+                '2002-11-21', '2005-08-21', ['禁止伝説', '幻',],
+                'キモリ',
+                50,
+                'はたく',
+                'にらみつける',
+                'ブレイククロー',
+                'かみくだく',
+            )
+        ).toEqual(
+            {
+                pokemon: true,
+                level: true,
+                move1: true,
+                move2: true,
+                move3: true,
+                move4: true,
+                pokemon_text: '使用可能',
+                level_text: '使用可能',
+                move1_text: '習得可能',
+                move2_text: '習得可能',
+                move3_text: '習得可能',
+                move4_text: '習得可能',
+            }
+        );
+    });
+
     test('遺伝わざあり ニドラン♂', () => {
         expect(
             pkClass.checkRegulation(
@@ -1252,6 +1281,93 @@ describe('checkRegulation 後期シングル', () => {
                 move2_text: '習得可能',
                 move3_text: '習得可能',
                 move4_text: '習得可能',
+            }
+        );
+    });
+
+    test('ルリリ限定わざ', () => {
+        expect(
+            pkClass.checkRegulation(
+                '2002-11-21', '2005-08-21', ['禁止伝説', '幻',],
+                'マリルリ',
+                50,
+                'ハイドロポンプ',
+                'れいとうビーム',
+                'アンコール',
+                'ほろびのうた',
+            )
+        ).toEqual(
+            {
+                pokemon: true,
+                level: true,
+                move1: true,
+                move2: true,
+                move3: true,
+                move4: false,
+                pokemon_text: '使用可能',
+                level_text: '使用可能',
+                move1_text: '習得可能',
+                move2_text: '習得可能',
+                move3_text: '習得可能',
+                move4_text: 'ルリリでしか習得できないわざと同時に習得不能なわざです',
+            }
+        );
+    });
+
+    test('ルリリ限定わざなし', () => {
+        expect(
+            pkClass.checkRegulation(
+                '2002-11-21', '2005-08-21', ['禁止伝説', '幻',],
+                'マリルリ',
+                50,
+                'ハイドロポンプ',
+                'れいとうビーム',
+                'はらだいこ',
+                'ほろびのうた',
+            )
+        ).toEqual(
+            {
+                pokemon: true,
+                level: true,
+                move1: true,
+                move2: true,
+                move3: true,
+                move4: true,
+                pokemon_text: '使用可能',
+                level_text: '使用可能',
+                move1_text: '習得可能',
+                move2_text: '習得可能',
+                move3_text: '習得可能',
+                move4_text: '習得可能',
+            }
+        );
+    });
+
+    test('ルリリ限定わざなし 両立不可', () => {
+        expect(
+            pkClass.checkRegulation(
+                '2002-11-21', '2005-08-21', ['禁止伝説', '幻',],
+                'マリルリ',
+                50,
+                'ハイドロポンプ',
+                'プレゼント',
+                'はらだいこ',
+                'ほろびのうた',
+            )
+        ).toEqual(
+            {
+                pokemon: true,
+                level: true,
+                move1: true,
+                move2: false,
+                move3: false,
+                move4: false,
+                pokemon_text: '使用可能',
+                level_text: '使用可能',
+                move1_text: '習得可能',
+                move2_text: '遺伝経路のない習得不能なわざです',
+                move3_text: '遺伝経路のない習得不能なわざです',
+                move4_text: '遺伝経路のない習得不能なわざです',
             }
         );
     });

@@ -488,6 +488,7 @@ export default class Pokemon {
         }
 
         for (let i in movesCategory) {
+            // console.log(i + " category: " + movesCategory[i]);
             if (movesCategory[i].length === 0) {
                 result[i] = false;
                 result[`${i}_text`] = "習得不能なわざです";
@@ -799,8 +800,7 @@ export default class Pokemon {
                     result[i] = false;
                     result[`${i}_text`] = "特別なわざと同時に習得不能なわざです";
                 } else {
-                    result[i] = true;
-                    result[`${i}_text`] = "習得可能";
+                    eggMoves[i] = moves[i];
                 }
             } else if (movesCategory[i].includes('special_xd')) {
                 if (wildEncounter) {
@@ -862,38 +862,22 @@ export default class Pokemon {
         }
 
         if (checkEggMoves) {
-            let smeargle = this.getPokemon(235);
-            let smeargleDate = (new Date(smeargle.release_date)).getTime();
-            if (((startDate <= smeargleDate) && (smeargleDate <= endDate)) && (pokemonDetail.egg_group_1 === '陸上' || pokemonDetail.egg_group_2 === '陸上' || pokemonDetail.dex === 30 || pokemonDetail.dex === 31) && (pokemonDetail.female !== 0 || pokemonDetail.dex === 32 || pokemonDetail.dex === 33 || pokemonDetail.dex === 34)) {
+            let evolutionBase = [pokemonDetail.evolution_base];
+            if (this.searchEggMoves(pokemonDetail, eggMoves, startDate, endDate, evolutionBase)) {
                 for (let i in eggMoves) {
                     if ((eggMoves[i] === null)) {
                         continue;
                     }
-                    if (this.checkSketchLegal(eggMoves[i], startDate, endDate)) {
-                        result[i] = true;
-                        result[`${i}_text`] = "習得可能";
-                    } else {
-                        result[i] = false;
-                        result[`${i}_text`] = "遺伝経路のない習得不能なわざです";
-                    }
+                    result[i] = true;
+                    result[`${i}_text`] = "習得可能";
                 }
             } else {
-                if (this.searchEggMoves(pokemonDetail, eggMoves, startDate, endDate, [pokemonDetail.evolution_base])) {
-                    for (let i in eggMoves) {
-                        if ((eggMoves[i] === null)) {
-                            continue;
-                        }
-                        result[i] = true;
-                        result[`${i}_text`] = "習得可能";
+                for (let i in eggMoves) {
+                    if ((eggMoves[i] === null)) {
+                        continue;
                     }
-                } else {
-                    for (let i in eggMoves) {
-                        if ((eggMoves[i] === null)) {
-                            continue;
-                        }
-                        result[i] = false;
-                        result[`${i}_text`] = "遺伝経路のない習得不能なわざです";
-                    }
+                    result[i] = false;
+                    result[`${i}_text`] = "遺伝経路のない習得不能なわざです";
                 }
             }
         }
@@ -983,6 +967,21 @@ export default class Pokemon {
             (obj.egg_group_1 === pokemonDetail.egg_group_1 || obj.egg_group_1 === pokemonDetail.egg_group_2 || obj.egg_group_2 === pokemonDetail.egg_group_1 || obj.egg_group_2 === pokemonDetail.egg_group_2) &&
             (obj.male !== 0)
         ));
+        let smeargleCheck = pokemonSearchList.filter((obj: any) => obj.dex === 235);
+        if (smeargleCheck.length === 1) {
+            let sketchCheck = true;
+            for (let i in eggMoves) {
+                if ((eggMoves[i] === null)) {
+                    continue;
+                }
+                if (this.checkSketchLegal(eggMoves[i], startDate, endDate)) {
+                    sketchCheck = sketchCheck && true;
+                } else {
+                    sketchCheck = sketchCheck && false;
+                }
+            }
+            return sketchCheck;
+        }
         for (let i in pokemonSearchList) {
             let eggMoveSearchList = this.getPokemonMove(pokemonSearchList[i].pokemon);
             let evolutionBeforeSearchPokemon1 = null;
@@ -1114,7 +1113,7 @@ export default class Pokemon {
                     evolutionBase.push(pokemonSearchList[i].evolution_base);
                     if (this.searchEggMoves(pokemonSearchList[i], [eggMoves[j]], startDate, endDate, evolutionBase)) {
                         legal = true;
-                        evolutionBase = [evolutionBase[0]];
+                        evolutionBase.pop();
                         continue;
                     }
                 }
@@ -1124,7 +1123,7 @@ export default class Pokemon {
                     evolutionBase.push(evolutionBeforeSearchPokemon1.evolution_base);
                     if (this.searchEggMoves(evolutionBeforeSearchPokemon1, [eggMoves[j]], startDate, endDate, evolutionBase)) {
                         legal = true;
-                        evolutionBase = [evolutionBase[0]];
+                        evolutionBase.pop();
                         continue;
                     }
                 }
@@ -1134,7 +1133,7 @@ export default class Pokemon {
                     evolutionBase.push(evolutionBeforeSearchPokemon2.evolution_base);
                     if (this.searchEggMoves(evolutionBeforeSearchPokemon2, [eggMoves[j]], startDate, endDate, evolutionBase)) {
                         legal = true;
-                        evolutionBase = [evolutionBase[0]];
+                        evolutionBase.pop();
                         continue;
                     }
                 }
@@ -1143,6 +1142,8 @@ export default class Pokemon {
                 break;
             }
             if (legal) {
+                evolutionBase.push(pokemonSearchList[i].evolution_base);
+                console.log(evolutionBase, pokemonSearchList[i].pokemon);
                 return true;
             }
         }
